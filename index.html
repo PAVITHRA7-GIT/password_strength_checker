@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Password Strength Checker</title>
+  <style>
+    body {
+  font-family: Arial, sans-serif;
+  max-width: 480px;
+  margin: 60px auto;
+  padding: 20px;
+  color: #172033;
+  background: #f3f6fb;
+}
+
+main {
+  padding: 28px;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 8px 24px #17203320;
+}
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 16px;
+    }
+input[type="password"],
+input[type="text"] {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+input[type="password"]:focus,
+input[type="text"]:focus {
+  outline: 2px solid #2457d6;
+  border-color: #2457d6;
+}
+
+button {
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #1946b8;
+}
+    button {
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      background: #2457d6;
+      cursor: pointer;
+    }
+
+    #results { line-height: 1.8; }
+    .passed { color: #167541; }
+    .failed { color: #b42318; }
+    .strength-track {
+  height: 12px;
+  margin-top: 16px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #e5e7eb;
+}
+
+#strengthBar {
+  width: 0%;
+  height: 100%;
+  background: #b42318;
+  transition: width 0.2s, background 0.2s;
+}
+@media (max-width: 520px) {
+  body {
+    margin: 20px auto;
+    padding: 12px;
+  }
+
+  main {
+    padding: 20px;
+  }
+}
+h1 {
+  margin-top: 0;
+  color: #173b8f;
+  font-size: 26px;
+}
+
+main > p {
+  color: #526077;
+  line-height: 1.5;
+}
+#results > div {
+  padding: 4px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+#results p {
+  margin-bottom: 0;
+  font-weight: bold;
+}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Password Strength Checker</h1>
+    <p>Your password is checked in this browser.</p>
+
+    <label for="password">Enter a password</label>
+    <input id="password" type="password" autocomplete="new-password">
+
+    <label>
+      <input id="showPassword" type="checkbox" style="width: auto">
+      Show password
+    </label>
+
+    <button id="checkButton">Check password</button>
+    <div class="strength-track">
+  <div id="strengthBar"></div>
+  <p id="strengthLabel"></p>
+</div>
+    <div id="results" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const passwordInput = document.getElementById("password");
+    const strengthBar = document.getElementById("strengthBar");
+    const strengthLabel = document.getElementById("strengthLabel");
+    const results = document.getElementById("results");
+
+    document.getElementById("showPassword").addEventListener("change", (event) => {
+      passwordInput.type = event.target.checked ? "text" : "password";
+    });
+
+    passwordInput.addEventListener("input", () => {
+      const password = passwordInput.value;
+
+      if (password === "") {
+  results.textContent = "";
+  strengthBar.style.width = "0%";
+  strengthLabel.textContent = "";
+  return;
+}
+
+      const hasLength = password.length >= 8;
+      const hasUppercase = /[A-Z]/.test(password);
+      const hasLowercase = /[a-z]/.test(password);
+      const hasNumber = /[0-9]/.test(password);
+      const hasSpecial = /[^A-Za-z0-9]/.test(password);
+
+      const checks = [
+        ["Length (8+)", hasLength],
+        ["Uppercase", hasUppercase],
+        ["Lowercase", hasLowercase],
+        ["Number", hasNumber],
+        ["Special character", hasSpecial]
+      ];
+
+      const score = checks.filter((check) => check[1]).length;
+      strengthBar.style.width = `${score * 20}%`;
+      let strength = "Strong";
+
+      if (score <= 2) {
+        strength = "Weak";
+      } else if (score <= 4) {
+        strength = "Moderate";
+      }
+      strengthLabel.textContent = `Strength: ${strength}`;
+      if (strength === "Weak") {
+  strengthBar.style.background = "#b42318";
+} else if (strength === "Moderate") {
+  strengthBar.style.background = "#d97706";
+} else {
+  strengthBar.style.background = "#167541";
+}
+
+      results.innerHTML = checks
+        .map(([name, passed]) =>
+          `<div class="${passed ? "passed" : "failed"}">
+            ${passed ? "✓ Passed" : "✗ Failed"}: ${name}
+          </div>`
+        )
+        .join("");
+
+      results.innerHTML += `<p>Your score: ${score} / 5<br>Password Strength: ${strength}</p>`;
+    });
+  </script>
+</body>
+</html>
